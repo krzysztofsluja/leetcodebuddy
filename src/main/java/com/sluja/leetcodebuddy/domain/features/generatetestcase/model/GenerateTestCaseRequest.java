@@ -5,11 +5,12 @@ import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
+import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 
 public record  GenerateTestCaseRequest(String userMessage,
                                        TestCaseDifficulty difficulty,
                                        int testCaseAmount,
-                                       LeetCodeProblemDetails problemDetails) {
+                                       LeetCodeProblemDetails problemDetails) implements LLMRequest {
 
     public GenerateTestCaseRequest {
         if(StringUtils.isBlank(userMessage)) {

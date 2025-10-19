@@ -5,9 +5,10 @@ import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
+import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 
 public record ExplainProblemRequest(String userMessage,
-                                    LeetCodeProblemDetails problemDetails) {
+                                    LeetCodeProblemDetails problemDetails) implements LLMRequest {
 
     public ExplainProblemRequest {
         if(StringUtils.isBlank(userMessage)) {
