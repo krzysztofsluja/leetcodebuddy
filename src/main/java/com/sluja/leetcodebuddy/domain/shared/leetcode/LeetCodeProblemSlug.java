@@ -2,7 +2,9 @@ package com.sluja.leetcodebuddy.domain.shared.leetcode;
 
 import org.apache.commons.lang3.StringUtils;
 
-public record LeetCodeProblemSlug(String questionSlug) {
+import com.sluja.leetcodebuddy.domain.shared.user.model.UserInput;
+
+public record LeetCodeProblemSlug(String questionSlug) implements UserInput {
 
     public LeetCodeProblemSlug {
         if (StringUtils.isBlank(questionSlug)) {

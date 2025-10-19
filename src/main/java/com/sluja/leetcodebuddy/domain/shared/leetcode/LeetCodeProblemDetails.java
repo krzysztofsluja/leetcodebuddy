@@ -6,13 +6,15 @@ import java.util.Objects;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import com.sluja.leetcodebuddy.domain.shared.user.model.ProblemDetails;
+
 public record LeetCodeProblemDetails(LeetCodeProblemSlug questionSlug,
     String title,
     String description,
     LeetCodeProblemDifficulty difficulty,
     List<String> topicTags,
     String exampleTestcases,
-    List<String> hints) {
+    List<String> hints) implements ProblemDetails {
 
     public LeetCodeProblemDetails {
         if (StringUtils.isBlank(title)) {
