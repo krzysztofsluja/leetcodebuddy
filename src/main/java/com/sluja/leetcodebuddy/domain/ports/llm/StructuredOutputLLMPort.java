@@ -4,7 +4,7 @@ import com.sluja.leetcodebuddy.domain.ports.llm.exception.LLMInteractionFailedEx
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMResponse;
 
-public interface StructuredOutputLLMPort<T extends LLMResponse> {
+public interface StructuredOutputLLMPort<T extends LLMResponse> extends LLMInteractionPort {
 
     T generateResponse(final LLMRequest request, final Class<T> responseClass) throws LLMInteractionFailedException;
 }
