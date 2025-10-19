@@ -1,4 +1,4 @@
-package com.sluja.leetcodebuddy.domain.generate_testcase.exception;
+package com.sluja.leetcodebuddy.domain.features.generatetestcase.exception;
 
 import com.sluja.leetcodebuddy.domain.shared.exception.BaseApplicationException;
 

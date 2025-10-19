@@ -1,4 +1,4 @@
-package com.sluja.leetcodebuddy.domain.generate_testcase.model;
+package com.sluja.leetcodebuddy.domain.features.generatetestcase.model;
 
 import java.util.List;
 
