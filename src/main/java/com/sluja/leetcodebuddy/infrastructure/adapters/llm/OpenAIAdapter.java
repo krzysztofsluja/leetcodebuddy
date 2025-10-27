@@ -1,15 +1,11 @@
 package com.sluja.leetcodebuddy.infrastructure.adapters.llm;
 
-import java.util.List;
-import java.util.Map;
-
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.ResponseFormat;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
@@ -20,18 +16,22 @@ import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMResponse;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
 
     @NonNull
     private final ChatModel chatModel;
 
+    private final ChatClient chatClient;
+
     @Override
     public String generateResponse(final LLMRequest request) throws LLMInteractionFailedException {
         //TODO: w przypadku bledu zwiazanego z modelem (nie istnieje, nie ma dostepu) sprobowac wywolac na domyslnym modelu (z application.properties)
-        try {
+        /* try {
             final Prompt prompt = prepareTextPrompt(request);
             return chatModel.call(prompt)
                 .getResult()
@@ -39,7 +39,10 @@ public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
                 .getText();
         } catch (final Exception e) {
             throw new LLMInteractionFailedException("Failed to generate text response from OpenAI", Map.of("reason", e.getMessage()));
-        }
+        } */
+       return prepareRequest(request)
+                .call()
+                .content();
     }
 
     @Override
@@ -49,7 +52,7 @@ public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
 
     @Override
     public <T extends LLMResponse> T generateResponse(final LLMRequest request, final Class<T> responseClass) throws LLMInteractionFailedException {
-        try {
+/*         try {
             final BeanOutputConverter<T> outputConverter = new BeanOutputConverter<>(responseClass);
             final Prompt prompt = prepareStructuredOutputPrompt(request, responseClass);
             return outputConverter.convert(chatModel.call(prompt)
@@ -58,26 +61,26 @@ public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
                                                         .getText());
         } catch (final Exception e) {
             throw new LLMInteractionFailedException("Failed to generate structured response from OpenAI", Map.of("reason", e.getMessage()));
+        } */
+        return prepareRequest(request)
+                .call()
+                .entity(responseClass);
+    }
+
+    private ChatClientRequestSpec prepareRequest(final LLMRequest request) {
+        final ChatClientRequestSpec requestSpec = chatClient.prompt()
+            .system(request.getSystemMessage())
+            .user(request.getUserMessage());
+        if(CollectionUtils.isNotEmpty(request.getTools())) {
+            requestSpec.tools(request.getTools());
         }
-    }
+        if(StringUtils.isBlank(request.getModel())) {
+            return requestSpec;
+        }
 
-    private Prompt prepareTextPrompt(final LLMRequest request) {
-        final OpenAiChatOptions options = OpenAiChatOptions.builder()
-                        .model(request.getModel())
-                        .build();
-        final SystemMessage systemMessage = new SystemMessage(request.getSystemMessage());
-        final UserMessage userMessage = new UserMessage(request.getUserMessage());
-        return new Prompt(List.of(systemMessage, userMessage), options);
-    }
-
-    private <T> Prompt prepareStructuredOutputPrompt(final LLMRequest request, final Class<T> responseClass) {
-        var outputConverter = new BeanOutputConverter<>(responseClass);
-        final OpenAiChatOptions options = OpenAiChatOptions.builder()
-                        .model(request.getModel())
-                        .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, outputConverter.getJsonSchema()))
-                        .build();
-        final SystemMessage systemMessage = new SystemMessage(request.getSystemMessage());
-        final UserMessage userMessage = new UserMessage(request.getUserMessage());
-        return new Prompt(List.of(systemMessage, userMessage), options);
+        return requestSpec
+            .options(OpenAiChatOptions.builder()
+                .model(request.getModel())
+                .build());
     }
 }
