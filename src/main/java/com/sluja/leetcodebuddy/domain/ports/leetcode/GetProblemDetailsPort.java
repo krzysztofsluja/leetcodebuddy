@@ -5,7 +5,7 @@ import com.sluja.leetcodebuddy.domain.shared.user.model.ProblemDetails;
 import com.sluja.leetcodebuddy.domain.shared.user.model.UserInput;
 
 @FunctionalInterface
-public interface GetProblemDetailsPort<T extends ProblemDetails> {
+public interface GetProblemDetailsPort<T extends ProblemDetails, I extends UserInput> {
 
-    T getProblemDetails(final UserInput input) throws ProblemDetailsNotFoundException;
+    T getProblemDetails(final I input) throws ProblemDetailsNotFoundException;
 }
