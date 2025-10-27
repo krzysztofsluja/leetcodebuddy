@@ -1,9 +1,13 @@
 package com.sluja.leetcodebuddy.domain.features.generatetestcase.model;
 
+import java.util.List;
 import java.util.Objects;
 
+import com.sluja.leetcodebuddy.domain.ports.leetcode.GetProblemDetailsPort;
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
+import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemSlug;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
+import com.sluja.leetcodebuddy.infrastructure.adapters.llm.tools.GetLeetCodeProblemDetailsAITool;
 
 import lombok.Getter;
 
@@ -14,8 +18,8 @@ public class GenerateTestCaseRequest extends LLMRequest {
     private final int testCaseAmount;
     private final LeetCodeProblemDetails problemDetails;
 
-    public GenerateTestCaseRequest(final String userMessage, final TestCaseDifficulty difficulty, 
-            final int testCaseAmount, final LeetCodeProblemDetails problemDetails, final String modelName) {
+    public GenerateTestCaseRequest(final String userMessage, final TestCaseDifficulty difficulty, final int testCaseAmount, 
+            final LeetCodeProblemDetails problemDetails, final String modelName, final GetProblemDetailsPort<LeetCodeProblemDetails, LeetCodeProblemSlug> getProblemDetailsPort) {
         if(Objects.isNull(difficulty)) {
             throw new IllegalArgumentException("Difficulty cannot be null");
         }
@@ -25,7 +29,7 @@ public class GenerateTestCaseRequest extends LLMRequest {
         this.difficulty = difficulty;
         this.testCaseAmount = testCaseAmount;
         this.problemDetails = problemDetails;
-        super(prepareSystemMessage(difficulty), userMessage, modelName);
+        super(prepareSystemMessage(difficulty), userMessage, modelName, List.of(new GetLeetCodeProblemDetailsAITool(getProblemDetailsPort)));
     }
 
     private static String prepareSystemMessage(final TestCaseDifficulty difficulty) {
