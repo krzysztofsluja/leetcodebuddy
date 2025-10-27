@@ -4,7 +4,7 @@ import java.util.Map;
 
 import com.sluja.leetcodebuddy.domain.shared.exception.BaseApplicationException;
 
-public abstract class ProblemDetailsNotFoundException extends BaseApplicationException {
+public class ProblemDetailsNotFoundException extends BaseApplicationException {
 
     public ProblemDetailsNotFoundException(final String errorMessage) {
         super(errorMessage);
