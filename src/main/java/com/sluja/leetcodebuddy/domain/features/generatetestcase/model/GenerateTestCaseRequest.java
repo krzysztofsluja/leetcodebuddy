@@ -16,10 +16,9 @@ public class GenerateTestCaseRequest extends LLMRequest {
 
     private final TestCaseDifficulty difficulty;
     private final int testCaseAmount;
-    private final LeetCodeProblemDetails problemDetails;
 
     public GenerateTestCaseRequest(final String userMessage, final TestCaseDifficulty difficulty, final int testCaseAmount, 
-            final LeetCodeProblemDetails problemDetails, final String modelName, final GetProblemDetailsPort<LeetCodeProblemDetails, LeetCodeProblemSlug> getProblemDetailsPort) {
+         final GetProblemDetailsPort<LeetCodeProblemDetails, LeetCodeProblemSlug> getProblemDetailsPort) {
         if(Objects.isNull(difficulty)) {
             throw new IllegalArgumentException("Difficulty cannot be null");
         }
@@ -28,8 +27,7 @@ public class GenerateTestCaseRequest extends LLMRequest {
         }
         this.difficulty = difficulty;
         this.testCaseAmount = testCaseAmount;
-        this.problemDetails = problemDetails;
-        super(prepareSystemMessage(difficulty), userMessage, modelName, List.of(new GetLeetCodeProblemDetailsAITool(getProblemDetailsPort)));
+        super(prepareSystemMessage(difficulty), userMessage, List.of(new GetLeetCodeProblemDetailsAITool(getProblemDetailsPort)));
     }
 
     private static String prepareSystemMessage(final TestCaseDifficulty difficulty) {

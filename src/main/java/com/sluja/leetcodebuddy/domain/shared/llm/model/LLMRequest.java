@@ -12,6 +12,5 @@ public abstract class LLMRequest {
 
     protected String systemMessage;
     protected String userMessage;
-    protected String model;
     protected List<LLMTool> tools = new ArrayList<>();
 }
