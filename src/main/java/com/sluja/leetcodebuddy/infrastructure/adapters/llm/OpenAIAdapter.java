@@ -1,7 +1,6 @@
 package com.sluja.leetcodebuddy.infrastructure.adapters.llm;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.model.ChatModel;
@@ -9,24 +8,30 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
-import com.sluja.leetcodebuddy.domain.ports.llm.StructuredOutputLLMPort;
-import com.sluja.leetcodebuddy.domain.ports.llm.TextLLMPort;
-import com.sluja.leetcodebuddy.domain.ports.llm.exception.LLMInteractionFailedException;
+import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
+import com.sluja.leetcodebuddy.application.ports.llm.TextLLMPort;
+import com.sluja.leetcodebuddy.application.ports.llm.exception.LLMInteractionFailedException;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMResponse;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
-@RequiredArgsConstructor
 @Slf4j
-public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
+public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPort, StructuredOutputLLMPort {
 
     @NonNull
     private final ChatModel chatModel;
 
     private final ChatClient chatClient;
+
+    public OpenAIAdapter(final String modelName,
+            final ChatModel chatModel,
+            final ChatClient chatClient) {
+        super(modelName);
+        this.chatModel = chatModel;
+        this.chatClient = chatClient;
+    }
 
     @Override
     public String generateResponse(final LLMRequest request) throws LLMInteractionFailedException {
@@ -70,17 +75,13 @@ public class OpenAIAdapter implements TextLLMPort, StructuredOutputLLMPort {
     private ChatClientRequestSpec prepareRequest(final LLMRequest request) {
         final ChatClientRequestSpec requestSpec = chatClient.prompt()
             .system(request.getSystemMessage())
-            .user(request.getUserMessage());
+            .user(request.getUserMessage())
+            .options(OpenAiChatOptions.builder()
+                .model(getModelName())
+                .build());
         if(CollectionUtils.isNotEmpty(request.getTools())) {
             requestSpec.tools(request.getTools());
         }
-        if(StringUtils.isBlank(request.getModel())) {
-            return requestSpec;
-        }
-
-        return requestSpec
-            .options(OpenAiChatOptions.builder()
-                .model(request.getModel())
-                .build());
+        return requestSpec;
     }
 }
