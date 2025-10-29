@@ -4,7 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.sluja.leetcodebuddy.application.ports.llm.LLMInteractionPort;
 
-public abstract sealed class AbstractLLMAdapter implements LLMInteractionPort permits OpenAIAdapter {
+public abstract class AbstractLLMAdapter implements LLMInteractionPort {
 
     private final String modelName;
 
