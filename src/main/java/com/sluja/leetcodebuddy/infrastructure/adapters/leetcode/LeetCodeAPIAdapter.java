@@ -2,8 +2,6 @@ package com.sluja.leetcodebuddy.infrastructure.adapters.leetcode;
 
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.sluja.leetcodebuddy.domain.ports.leetcode.GetProblemDetailsPort;
@@ -11,20 +9,24 @@ import com.sluja.leetcodebuddy.domain.ports.leetcode.exception.ProblemDetailsNot
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemSlug;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-@Component
-@RequiredArgsConstructor
 @Slf4j
 public class LeetCodeAPIAdapter implements GetProblemDetailsPort<LeetCodeProblemDetails, LeetCodeProblemSlug> {
 
     private final WebClient.Builder webClientBuilder;
+    private final String leetcodeApiUrl;
+    private final String getProblemDetailsPath;
 
-    @Value("${leetcode.api.url}")
-    private String leetcodeApiUrl;
-    @Value("${leetcode.api.get-problem-details-path}")
-    private String getProblemDetailsPath;
+    public LeetCodeAPIAdapter(
+            final WebClient.Builder webClientBuilder,
+            final String leetcodeApiUrl,
+            final String getProblemDetailsPath
+    ) {
+        this.webClientBuilder = webClientBuilder;
+        this.leetcodeApiUrl = leetcodeApiUrl;
+        this.getProblemDetailsPath = getProblemDetailsPath;
+    }
 
 
     @Override

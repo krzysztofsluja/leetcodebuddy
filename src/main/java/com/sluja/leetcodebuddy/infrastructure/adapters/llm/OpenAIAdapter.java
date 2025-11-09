@@ -1,12 +1,15 @@
 package com.sluja.leetcodebuddy.infrastructure.adapters.llm;
 
+import java.util.stream.Collectors;
+
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.lang.NonNull;
-import org.springframework.stereotype.Component;
 
 import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.TextLLMPort;
@@ -16,7 +19,6 @@ import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Component
 @Slf4j
 public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPort, StructuredOutputLLMPort {
 
@@ -36,15 +38,6 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
     @Override
     public String generateResponse(final LLMRequest request) throws LLMInteractionFailedException {
         //TODO: w przypadku bledu zwiazanego z modelem (nie istnieje, nie ma dostepu) sprobowac wywolac na domyslnym modelu (z application.properties)
-        /* try {
-            final Prompt prompt = prepareTextPrompt(request);
-            return chatModel.call(prompt)
-                .getResult()
-                .getOutput()
-                .getText();
-        } catch (final Exception e) {
-            throw new LLMInteractionFailedException("Failed to generate text response from OpenAI", Map.of("reason", e.getMessage()));
-        } */
        return prepareRequest(request)
                 .call()
                 .content();
@@ -57,16 +50,6 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
 
     @Override
     public <T extends LLMResponse> T generateResponse(final LLMRequest request, final Class<T> responseClass) throws LLMInteractionFailedException {
-/*         try {
-            final BeanOutputConverter<T> outputConverter = new BeanOutputConverter<>(responseClass);
-            final Prompt prompt = prepareStructuredOutputPrompt(request, responseClass);
-            return outputConverter.convert(chatModel.call(prompt)
-                                                        .getResult()
-                                                        .getOutput()
-                                                        .getText());
-        } catch (final Exception e) {
-            throw new LLMInteractionFailedException("Failed to generate structured response from OpenAI", Map.of("reason", e.getMessage()));
-        } */
         return prepareRequest(request)
                 .call()
                 .entity(responseClass);
@@ -79,9 +62,10 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
             .options(OpenAiChatOptions.builder()
                 .model(getModelName())
                 .build());
-        if(CollectionUtils.isNotEmpty(request.getTools())) {
-            requestSpec.tools(request.getTools());
-        }
+/*         if(CollectionUtils.isNotEmpty(request.getTools())) {
+            final ToolCallback[] tools = ToolCallbacks.from(request.getTools());
+            requestSpec.tools(tools);
+        } */
         return requestSpec;
     }
 }
