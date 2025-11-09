@@ -1,5 +1,7 @@
 package com.sluja.leetcodebuddy.domain.shared.llm.model;
 
-public interface LLMTool {
+import java.util.function.Function;
+
+public interface LLMTool<RQT, RST> extends Function<RQT, RST> {
 
 }

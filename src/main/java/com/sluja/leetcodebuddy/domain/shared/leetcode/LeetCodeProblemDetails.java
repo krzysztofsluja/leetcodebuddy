@@ -12,7 +12,6 @@ public record LeetCodeProblemDetails(LeetCodeProblemSlug questionSlug,
     String title,
     String description,
     LeetCodeProblemDifficulty difficulty,
-    List<String> topicTags,
     String exampleTestcases,
     List<String> hints) implements ProblemDetails {
 
@@ -25,9 +24,6 @@ public record LeetCodeProblemDetails(LeetCodeProblemSlug questionSlug,
         }
         if (Objects.isNull(difficulty)) {
             throw new IllegalArgumentException("Difficulty cannot be null");
-        }
-        if (CollectionUtils.isNotEmpty(topicTags)) {
-            throw new IllegalArgumentException("Topic tags cannot be empty");
         }
         if(StringUtils.isBlank(exampleTestcases)) {
             throw new IllegalArgumentException("Example testcases cannot be blank");
@@ -47,7 +43,6 @@ public record LeetCodeProblemDetails(LeetCodeProblemSlug questionSlug,
             "PROBLEM_DETAILS_NOT_AVAILABLE",
             "The problem details could not be retrieved. Please try again later or verify the problem exists.",
             LeetCodeProblemDifficulty.UNKNOWN,
-            List.of("unavailable"),
             "No test cases available",
             List.of("Problem details could not be loaded")
         );

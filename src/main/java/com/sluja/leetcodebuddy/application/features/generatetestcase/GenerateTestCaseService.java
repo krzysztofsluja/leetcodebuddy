@@ -25,7 +25,6 @@ public class GenerateTestCaseService implements GenerateTestCaseUseCase {
 
     private final LLMProviderFactory llmProviderFactory;
     private final SystemPromptProvider promptProvider;
-    private final GetLeetCodeProblemDetailsAITool getLeetCodeProblemDetailsAITool;
 
 
     @Override
@@ -47,7 +46,7 @@ public class GenerateTestCaseService implements GenerateTestCaseUseCase {
                     promptProvider,
                     difficulty,
                     testCaseAmount,
-                    List.of(getLeetCodeProblemDetailsAITool));
+                    List.of("getLeetCodeProblemDetailsAITool"));
             
             return llmPort.generateResponse(request, GenerateTestCaseResponse.class);
         } catch (final LLMInteractionFailedException | IllegalArgumentException e) {

@@ -38,9 +38,6 @@ class GenerateTestCaseServiceTest {
     @Mock
     private SystemPromptProvider promptProvider;
 
-    @Mock
-    private GetLeetCodeProblemDetailsAITool getLeetCodeProblemDetailsAITool;
-
     private GenerateTestCaseService generateTestCaseService;
 
     @BeforeEach
@@ -48,8 +45,7 @@ class GenerateTestCaseServiceTest {
         MockitoAnnotations.openMocks(this);
         generateTestCaseService = new GenerateTestCaseService(
                 llmProviderFactory,
-                promptProvider,
-                getLeetCodeProblemDetailsAITool);
+                promptProvider);
     }
 
     @Test

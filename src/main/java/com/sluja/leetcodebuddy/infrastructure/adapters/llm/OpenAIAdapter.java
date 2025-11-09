@@ -1,5 +1,7 @@
 package com.sluja.leetcodebuddy.infrastructure.adapters.llm;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -62,10 +64,9 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
             .options(OpenAiChatOptions.builder()
                 .model(getModelName())
                 .build());
-/*         if(CollectionUtils.isNotEmpty(request.getTools())) {
-            final ToolCallback[] tools = ToolCallbacks.from(request.getTools());
-            requestSpec.tools(tools);
-        } */
+         if(CollectionUtils.isNotEmpty(request.getToolNames())) {
+            requestSpec.toolNames(request.getToolNames().toArray(new String[0]));
+        }
         return requestSpec;
     }
 }

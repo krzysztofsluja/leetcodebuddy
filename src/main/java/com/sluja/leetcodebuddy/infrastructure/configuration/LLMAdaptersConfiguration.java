@@ -14,7 +14,7 @@ public class LLMAdaptersConfiguration {
 
     @Bean
     public StructuredOutputLLMPort openAIAdapter(
-            @Value("${llm.openai.model-name:gpt-4o}") final String modelName,
+            @Value("${llm.openai.model-name:gpt-4o-mini}") final String modelName,
             final ChatModel chatModel,
             final ChatClient.Builder chatClientBuilder
     ) {

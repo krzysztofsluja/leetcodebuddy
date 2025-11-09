@@ -9,24 +9,17 @@ import com.sluja.leetcodebuddy.domain.ports.leetcode.exception.ProblemDetailsNot
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemSlug;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 public class LeetCodeAPIAdapter implements GetProblemDetailsPort<LeetCodeProblemDetails, LeetCodeProblemSlug> {
 
     private final WebClient.Builder webClientBuilder;
     private final String leetcodeApiUrl;
     private final String getProblemDetailsPath;
-
-    public LeetCodeAPIAdapter(
-            final WebClient.Builder webClientBuilder,
-            final String leetcodeApiUrl,
-            final String getProblemDetailsPath
-    ) {
-        this.webClientBuilder = webClientBuilder;
-        this.leetcodeApiUrl = leetcodeApiUrl;
-        this.getProblemDetailsPath = getProblemDetailsPath;
-    }
+    private final LeetCodeProblemDetailsMapper leetCodeProblemDetailsMapper;
 
 
     @Override
@@ -34,15 +27,16 @@ public class LeetCodeAPIAdapter implements GetProblemDetailsPort<LeetCodeProblem
         log.info("Fetching problem details for slug: {}", slug.questionSlug());
         WebClient webClient = webClientBuilder.baseUrl(leetcodeApiUrl).build();
         try {
-            return webClient.get()
+            final LeetCodeProblemDetailsDTO response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                     .path(getProblemDetailsPath)
                     .queryParam("titleSlug", slug.questionSlug())
                     .build())
                 .retrieve()
-                .bodyToMono(LeetCodeProblemDetails.class)
+                .bodyToMono(LeetCodeProblemDetailsDTO.class)
                 .onErrorMap(e -> new ProblemDetailsNotFoundException("Problem with slug: {} not found".formatted(slug.questionSlug()), Map.of("reason", e.getMessage())))
                 .block();
+                return leetCodeProblemDetailsMapper.toDomain(response, slug);
         } catch (final Exception e) {
             log.error("Failed to fetch problem details for slug: {}", slug.questionSlug(), e);
             throw new ProblemDetailsNotFoundException("Failed to fetch problem details for slug: {}".formatted(slug.questionSlug()), Map.of("reason", e.getMessage()));

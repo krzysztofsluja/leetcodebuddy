@@ -19,13 +19,10 @@ public class FeaturesConfiguration {
     @Bean
     public GenerateTestCaseUseCase generateTestCaseUseCase(
             final LLMProviderFactory llmProviderFactory,
-            final SystemPromptProvider systemPromptProvider,
-            final GetLeetCodeProblemDetailsAITool getLeetCodeProblemDetailsAITool
+            final SystemPromptProvider systemPromptProvider
     ) {
         return new GenerateTestCaseService(
                 llmProviderFactory,
-                systemPromptProvider,
-                getLeetCodeProblemDetailsAITool
-        );
+                systemPromptProvider);
     }
 }

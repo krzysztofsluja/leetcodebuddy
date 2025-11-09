@@ -28,7 +28,7 @@ public class GenerateTestCaseRequest extends LLMRequest {
                                 final SystemPromptProvider promptProvider,
                                 final TestCaseDifficulty difficulty,
                                 final int testCaseAmount,
-                                final List<LLMTool> tools) {
+                                final List<String> toolNames) {
             if (Objects.isNull(difficulty)) {
                 throw new IllegalArgumentException("Difficulty cannot be null");
             }
@@ -42,7 +42,7 @@ public class GenerateTestCaseRequest extends LLMRequest {
             PROMPT_KEY,
             Map.of("difficulty", difficulty.getDescription()),
             prepareUserMessage(problemSlug, testCaseAmount),
-            tools);
+            toolNames);
     }
 
     private static String prepareUserMessage(final LeetCodeProblemSlug problemSlug, final int testCaseAmount) {
