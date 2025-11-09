@@ -4,13 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import com.sluja.leetcodebuddy.domain.ports.leetcode.GetProblemDetailsPort;
 import com.sluja.leetcodebuddy.domain.ports.prompt.SystemPromptProvider;
-import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemDetails;
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemSlug;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
-import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMTool;
-import com.sluja.leetcodebuddy.infrastructure.adapters.llm.tools.GetLeetCodeProblemDetailsAITool;
 
 import lombok.Getter;
 

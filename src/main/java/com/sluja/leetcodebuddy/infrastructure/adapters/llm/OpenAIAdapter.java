@@ -1,16 +1,10 @@
 package com.sluja.leetcodebuddy.infrastructure.adapters.llm;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.stream.Collectors;
-
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.support.ToolCallbacks;
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.lang.NonNull;
 
 import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
@@ -39,7 +33,6 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
 
     @Override
     public String generateResponse(final LLMRequest request) throws LLMInteractionFailedException {
-        //TODO: w przypadku bledu zwiazanego z modelem (nie istnieje, nie ma dostepu) sprobowac wywolac na domyslnym modelu (z application.properties)
        return prepareRequest(request)
                 .call()
                 .content();
