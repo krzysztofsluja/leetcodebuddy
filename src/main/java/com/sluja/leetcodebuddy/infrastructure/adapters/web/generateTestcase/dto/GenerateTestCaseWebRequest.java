@@ -1,4 +1,4 @@
-package com.sluja.leetcodebuddy.infrastructure.adapters.web.dto;
+package com.sluja.leetcodebuddy.infrastructure.adapters.web.generateTestcase.dto;
 
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.TestCaseDifficulty;
 

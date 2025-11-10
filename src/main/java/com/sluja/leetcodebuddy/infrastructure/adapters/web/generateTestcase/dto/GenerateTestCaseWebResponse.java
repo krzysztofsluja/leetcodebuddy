@@ -1,4 +1,4 @@
-package com.sluja.leetcodebuddy.infrastructure.adapters.web.dto;
+package com.sluja.leetcodebuddy.infrastructure.adapters.web.generateTestcase.dto;
 
 import java.util.List;
 
