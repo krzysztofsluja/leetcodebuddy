@@ -10,6 +10,7 @@ import org.springframework.lang.NonNull;
 import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.TextLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.exception.LLMInteractionFailedException;
+import com.sluja.leetcodebuddy.domain.features.Feature;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMRequest;
 import com.sluja.leetcodebuddy.domain.shared.llm.model.LLMResponse;
 
@@ -24,9 +25,10 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
     private final ChatClient chatClient;
 
     public OpenAIAdapter(final String modelName,
+            final Feature feature,
             final ChatModel chatModel,
             final ChatClient chatClient) {
-        super(modelName);
+        super(modelName, feature);
         this.chatModel = chatModel;
         this.chatClient = chatClient;
     }
@@ -56,6 +58,7 @@ public final class OpenAIAdapter extends AbstractLLMAdapter implements TextLLMPo
             .user(request.getUserMessage())
             .options(OpenAiChatOptions.builder()
                 .model(getModelName())
+                .temperature(1D)
                 .build());
          if(CollectionUtils.isNotEmpty(request.getToolNames())) {
             requestSpec.toolNames(request.getToolNames().toArray(new String[0]));

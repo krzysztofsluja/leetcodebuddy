@@ -15,6 +15,7 @@ import org.mockito.MockitoAnnotations;
 
 import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.exception.LLMInteractionFailedException;
+import com.sluja.leetcodebuddy.domain.features.Feature;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.exception.NotGeneratedTestCaseException;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.GenerateTestCaseRequest;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.GenerateTestCaseResponse;
@@ -58,7 +59,7 @@ class GenerateTestCaseServiceTest {
                 List.of(new GeneratedTestCase("input", "output", false))
         );
 
-        when(llmProviderFactory.getProvider(eq(providerName), eq(StructuredOutputLLMPort.class))).thenReturn(llmPort);
+        when(llmProviderFactory.getProvider(eq(providerName), Feature.GENERATE_TEST_CASE, eq(StructuredOutputLLMPort.class))).thenReturn(llmPort);
         when(promptProvider.getSystemPrompt(anyString(), anyMap())).thenReturn("prompt");
         when(llmPort.generateResponse(any(GenerateTestCaseRequest.class), eq(GenerateTestCaseResponse.class)))
                 .thenReturn(expectedResponse);

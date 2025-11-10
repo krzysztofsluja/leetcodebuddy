@@ -6,7 +6,9 @@ import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.GeneratedT
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.TestCaseDifficulty;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.usecase.GenerateTestCaseUseCase;
 import com.sluja.leetcodebuddy.domain.shared.leetcode.LeetCodeProblemSlug;
-import com.sluja.leetcodebuddy.infrastructure.adapters.web.dto.GenerateTestCaseWebRequest;
+import com.sluja.leetcodebuddy.infrastructure.adapters.web.generateTestcase.controller.GenerateTestCaseController;
+import com.sluja.leetcodebuddy.infrastructure.adapters.web.generateTestcase.dto.GenerateTestCaseWebRequest;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

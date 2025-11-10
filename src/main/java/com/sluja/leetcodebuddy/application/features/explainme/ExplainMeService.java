@@ -6,6 +6,7 @@ import com.sluja.leetcodebuddy.application.ports.llm.TextLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.exception.LLMInteractionFailedException;
 import com.sluja.leetcodebuddy.application.ports.validator.ExplanationValidator;
 import com.sluja.leetcodebuddy.application.ports.validator.ValidationException;
+import com.sluja.leetcodebuddy.domain.features.Feature;
 import com.sluja.leetcodebuddy.domain.features.explainme.exception.ExplanationNotGeneratedException;
 import com.sluja.leetcodebuddy.domain.features.explainme.model.ExplanationLevel;
 import com.sluja.leetcodebuddy.domain.features.explainme.model.ExplainMeRequest;
@@ -32,7 +33,7 @@ public class ExplainMeService implements ExplainMeUseCase {
             final ExplanationLevel level,
             final String providerName) throws ExplanationNotGeneratedException {
         try {
-            final TextLLMPort llmPort = llmProviderFactory.getProvider(providerName, TextLLMPort.class);
+            final TextLLMPort llmPort = llmProviderFactory.getProvider(providerName, Feature.EXPLAIN_ME, TextLLMPort.class);
 
             final var request = new ExplainMeRequest(
                     new LeetCodeProblemSlug(userMessage),

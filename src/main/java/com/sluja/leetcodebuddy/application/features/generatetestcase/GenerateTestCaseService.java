@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.sluja.leetcodebuddy.application.ports.llm.StructuredOutputLLMPort;
 import com.sluja.leetcodebuddy.application.ports.llm.exception.LLMInteractionFailedException;
+import com.sluja.leetcodebuddy.domain.features.Feature;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.exception.NotGeneratedTestCaseException;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.GenerateTestCaseRequest;
 import com.sluja.leetcodebuddy.domain.features.generatetestcase.model.GenerateTestCaseResponse;
@@ -34,6 +35,7 @@ public class GenerateTestCaseService implements GenerateTestCaseUseCase {
         try {
             final StructuredOutputLLMPort llmPort = llmProviderFactory.getProvider(
                     providerName, 
+                    Feature.GENERATE_TEST_CASE,
                     StructuredOutputLLMPort.class
             );
             

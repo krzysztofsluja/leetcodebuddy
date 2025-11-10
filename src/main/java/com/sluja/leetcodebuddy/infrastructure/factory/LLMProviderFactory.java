@@ -4,11 +4,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.sluja.leetcodebuddy.application.ports.llm.LLMInteractionPort;
+import com.sluja.leetcodebuddy.domain.features.Feature;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,16 +18,16 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class LLMProviderFactory {
 
-    private final Map<String, LLMInteractionPort> providers;
+    private final Map<String, Map<Feature, LLMInteractionPort>> providers;
     private final String defaultProvider;
 
     public LLMProviderFactory(final List<LLMInteractionPort> llmProviders) {
         this.providers = new HashMap<>();
         
-        for (LLMInteractionPort provider : llmProviders) {
+        for (final LLMInteractionPort provider : llmProviders) {
             final String providerName = provider.getProviderName();
-            providers.put(providerName, provider);
-            log.info("Registered LLM provider: {}", providerName);
+            providers.computeIfAbsent(providerName, k -> new HashMap<>()).put(provider.getFeature(), provider);
+            log.info("Registered LLM provider: {} and feature: {}", providerName, provider.getFeature().name());
         }
         
         this.defaultProvider = "openai";
@@ -39,7 +41,8 @@ public class LLMProviderFactory {
         }
     }
 
-    public <T extends LLMInteractionPort> T getProvider(final String providerName, final Class<T> portType) {
+    public <T extends LLMInteractionPort> T getProvider(final String providerName, 
+                        final Feature feature, final Class<T> portType) {
         if (portType == null) {
             throw new IllegalArgumentException("Port type cannot be null");
         }
@@ -48,12 +51,12 @@ public class LLMProviderFactory {
                 ? defaultProvider 
                 : providerName.toLowerCase(Locale.ROOT);
         
-        final LLMInteractionPort provider = providers.get(resolvedProviderName);
-        
-        if (provider == null) {
-            log.warn("Provider '{}' not found. Falling back to default provider '{}'.", resolvedProviderName, defaultProvider);
-            return getDefaultProvider(portType);
-        }
+        final LLMInteractionPort provider = Optional.ofNullable(providers.get(resolvedProviderName))
+                .map(p -> p.get(feature))
+                .orElseGet(() -> {
+                    log.warn("Provider '{}' not found. Falling back to default provider '{}'.", resolvedProviderName, defaultProvider);
+                    return getDefaultProvider(feature, portType);
+                });
         
         if (!portType.isInstance(provider)) {
             throw new UnsupportedOperationException(
@@ -65,28 +68,24 @@ public class LLMProviderFactory {
         return portType.cast(provider);
     }
 
-    public <T extends LLMInteractionPort> T getDefaultProvider(final Class<T> portType) {
+    public <T extends LLMInteractionPort> T getDefaultProvider(final Feature feature, final Class<T> portType) {
         if (portType == null) {
             throw new IllegalArgumentException("Port type cannot be null");
         }
         
-        final LLMInteractionPort provider = providers.getOrDefault(
-                defaultProvider, 
-                providers.values().iterator().next()
-        );
+        /* final LLMInteractionPort provider = Optional.ofNullable(providers.get(defaultProvider))
+        .map(p -> p.get(feature))
+        .orElseThrow(() -> new IllegalStateException(String.format("Default provider '%s' not found for feature '%s'", defaultProvider, feature.name()))); */
         
+        final LLMInteractionPort provider = providers.get(defaultProvider).get(feature);
+
         if (!portType.isInstance(provider)) {
             throw new UnsupportedOperationException(
                     String.format("Default provider '%s' does not support port type '%s'", 
                             defaultProvider, portType.getSimpleName())
             );
         }
-        
         return portType.cast(provider);
-    }
-
-    public Map<String, LLMInteractionPort> getAllProviders() {
-        return Map.copyOf(providers);
     }
 }
 
